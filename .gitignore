@@ -1,0 +1,11 @@
+# Never commit real settings or keys.
+.env
+
+# Files that Python and your editor make by themselves.
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.vscode/
+.idea/
+.DS_Store
