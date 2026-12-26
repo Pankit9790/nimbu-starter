@@ -119,20 +119,20 @@ The password for all of them is `practice123`.
 ## Class 1: your first tasks
 
 1. **Run it.** Do all the steps above until `/products` shows 15 products.
-2. **Read one endpoint.** Open `api/routes/products.py` and find `list_products`. Explain each line to a teammate.
-3. **Change something.** In `api/routes/health.py`, add `"app": "Nimbu"` to the answer. Save, and refresh `/health`. You don't need to restart.
+2. **Read one endpoint.** Open `api/app.py` and find `list_products`. Explain each line to a teammate.
+3. **Change something.** In `api/app.py`, find `health` and add `"app": "Nimbu"` to its answer. Save, and refresh `/health`. You don't need to restart.
 4. **Look inside the database.** Run the command below, type the password `practice123`, and then try `SHOW TABLES;` and `SELECT * FROM products;`. Type `exit` to leave.
 
 ```bash
 docker compose exec db mysql -u nimbu -p nimbu
 ```
 
-5. **Write your first code.** Add a search, so that `/products?search=milk` works. The steps are in the `TODO class 1` comment in `api/routes/products.py`.
+5. **Write your first code.** Add a search, so that `/products?search=milk` works. The steps are in the `TODO class 1` comment in `api/app.py`.
 6. **Send it to your team.** Make a branch, save your work and push it. Then open a pull request on GitHub, inside your team's copy.
 
 ```bash
 git checkout -b product-search
-git add api/routes/products.py
+git add api/app.py
 git commit -m "Add product search"
 git push -u origin product-search
 ```
@@ -140,8 +140,8 @@ git push -u origin product-search
 **Homework**
 
 - Write `POST /products`, so that store staff can add a product. The steps are in the code.
-- Draw the 15 tables on paper and connect them with lines. Read `db/01_tables.sql` for this.
-- Add five complaint messages of your own to `api/evals/complaints.csv`, with the issue type you expect.
+- Draw the 15 tables on paper and connect them with lines. Read `database.sql` for this.
+- Add five complaint messages of your own to `api/complaints.csv`, with the issue type you expect.
 
 ## What is ready, and what you will write
 
@@ -155,40 +155,32 @@ Every part you will write has a comment that starts with `TODO class ...`. To se
 | 4 | packed and out for delivery, in `PATCH /orders/<id>/status` | cancel, choose a rider, the rider's deliveries, daily report |
 | 5 | `POST /tickets`, `GET /tickets/<id>`, the practice model | use a real model, more sample complaints, five tickets a day |
 | 6 | first refund rules, logs, `GET /support/queue` | more refund rules, `PATCH /refunds/<id>`, ticket messages, replies written by the model |
-| 7 | first version of the screens, Nginx | a basket, approve and reject buttons, putting it online |
+| 7 | first version of the web page, Nginx | a basket, approve and reject buttons, putting it online |
 | 8 | | fix, test and show your app |
 
-## What is in each folder
+## What is in each file
 
 ```text
 nimbu-starter/
-  docker-compose.yml      starts all the parts together
-  .env.example            names of the settings (your real .env is never committed)
-  db/
-    01_tables.sql         makes the 15 tables
-    02_sample_data.sql    adds made-up products, people and orders
-  api/                    the Flask app
-    app.py                starts everything. Read this first
-    models.py             one Python class for each table
-    helpers.py            small functions that many endpoints use
-    routes/               the endpoints: read the request, send the answer
-    services/
-      orders.py           placing an order, step by step
-      refunds.py          the refund rules
-      agent.py            the support agent, step by step
-      llm.py              chooses the model
-      fake_llm.py         the practice model
-      real_llm.py         a real model, with LangChain
-    prompts/              what we tell the model
-    evals/                sample complaints, to see how good the model is
-    tests/                pytest tests
-    demo.py               the whole story in one run
-  screens/                Streamlit web pages
-  nginx/                  settings of the front door
-  docs/                   the pictures above
+  docker-compose.yml    starts all the parts together
+  .env.example          names of the settings (your real .env is never committed)
+  database.sql          makes the 15 tables and adds made-up data
+  nginx.conf            settings of the front door
+  api/                  the Flask app
+    app.py              every endpoint. Read this first
+    models.py           one Python class for each table
+    orders.py           placing an order, step by step
+    agent.py            the support agent and the refund rules
+    llm.py              the practice model and the real model
+    test_app.py         all the tests
+    complaints.csv      sample complaints, to see how good the model is
+    demo.py             the whole story in one run
+  screens/
+    app.py              the Streamlit web page
+  docs/                 the pictures above
 ```
 
-**A good order to read the code:** `app.py`, `routes/products.py`, `routes/auth.py`, `routes/orders.py`, `services/orders.py`, `routes/support.py`, `services/agent.py`, `services/refunds.py`.
+**A good order to read the code:** `app.py`, `models.py`, `orders.py`, `agent.py`, `llm.py`. The top of each file tells you what is inside.
 
 ## Commands you will use every day
 
@@ -197,13 +189,13 @@ nimbu-starter/
 | start the app | `docker compose up --build` |
 | run all tests | `docker compose exec api pytest` |
 | run the story | `docker compose exec api python demo.py` |
-| score the model | `docker compose exec api python -m evals.score_agent` |
+| score the model | `docker compose exec api python llm.py` |
 | see what went wrong in the API | `docker compose logs api` |
 | **delete all data** and start fresh | `docker compose down -v` and then start again |
 
 Two things to know about the sample data:
 
-- MySQL reads the `db` folder only when the database is new. If you change a file there, start fresh.
+- MySQL reads `database.sql` only when the database is new. If you change that file, start fresh.
 - Refunds work for 24 hours after delivery. If the agent says "a person will look at this" for the missing paneer, your sample order is too old. Start fresh.
 
 ## Use a real model (class 5)
@@ -222,13 +214,13 @@ LLM_API_KEY=your-key
 
 Never put a key in the code or in `.env.example`, and never send one in a chat. If a key reaches GitHub by mistake, delete that key at the provider at once.
 
-## The web pages (class 7)
+## The web page (class 7)
 
 ```bash
 docker compose --profile full up --build
 ```
 
-Open http://localhost:8080 for the shop. The API is then also at http://localhost:8080/api/health.
+Open http://localhost:8080. Log in as a customer to see the shop, or as support to see the complaints. The API is then also at http://localhost:8080/api/health.
 
 ## Common problems
 
